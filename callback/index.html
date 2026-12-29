@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla OAuth 인증 완료</title>
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #F6F7F9; color: #111214; display: grid; place-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+  .card { background: #fff; border-radius: 20px; padding: 24px; max-width: 440px; width: 100%; box-shadow: 0 8px 28px rgba(0,0,0,.06); display: grid; gap: 14px; }
+  h1 { margin: 0; font-size: 20px; }
+  p { margin: 0; font-size: 14px; color: #5B616A; line-height: 1.5; }
+  .code { background: #F3F4F6; border-radius: 12px; padding: 12px; font-family: monospace; font-size: 12px; word-break: break-all; }
+  button { appearance: none; border: 0; background: #111214; color: #fff; font-size: 14px; font-weight: 600; min-height: 46px; border-radius: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>테슬라 인증 코드 발급 완료</h1>
+    <p id="desc">아래 버튼을 눌러 인증 코드를 복사한 뒤, 채팅에 붙여넣어 주세요. (일회용 코드라 곧바로 토큰으로 교환해 금고에 저장해요.)</p>
+    <div class="code" id="codeBox">코드를 확인하는 중...</div>
+    <button type="button" id="copyBtn">인증 코드 복사하기</button>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+    const err = params.get("error");
+    const box = document.getElementById("codeBox");
+    const btn = document.getElementById("copyBtn");
+    if (code) {
+      box.textContent = code;
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = "복사됐어요! 채팅에 붙여넣어 주세요";
+        } catch {
+          btn.textContent = "위 텍스트를 길게 눌러 복사해 주세요";
+        }
+      });
+    } else if (err) {
+      box.textContent = "오류: " + err + " " + (params.get("error_description") || "");
+      btn.style.display = "none";
+    } else {
+      box.textContent = "주소창에 code 파라미터가 없어요. OAuth 로그인 링크로 다시 접속해 주세요.";
+      btn.style.display = "none";
+    }
+  </script>
+</body>
+</html>
